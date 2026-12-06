@@ -18,7 +18,7 @@ jobs:
         with:
           node-version: 22
       - name: Validate the homepage markup
-        run: npx --yes html-validate@10 index.html
+        run: npx --yes html-validate@10 --config .htmlvalidate.json index.html
 
   links:
     name: Check links
@@ -37,19 +37,21 @@ jobs:
 
   mobile:
     name: Smoke-test mobile booking flow
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install Chromium
-        run: npx --yes playwright@1.58.2 install --with-deps chromium
+      - name: Install the browser test dependencies
+        run: |
+          npm install --no-save playwright@1.58.2
+          npx playwright install --with-deps chromium
       - name: Serve the static site
         run: python3 -m http.server 4173 --directory . > /tmp/bcnway-server.log 2>&1 &
       - name: Verify the booking form on a mobile viewport
         run: |
-          npx --yes -p playwright@1.58.2 node -e "
+          node -e "
           const { chromium } = require('playwright');
           (async () => {
             const browser = await chromium.launch({ headless: true });
